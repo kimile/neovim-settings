@@ -19,6 +19,19 @@ return {
                 end
             end)
         end
+        -- scrollbind only syncs when the scrolled window is current; wheel scrolls the
+        -- window under the mouse without focusing it, so focus it first
+        local function wheel_focus(bufnr)
+            for key, ctrl in pairs({ ["<ScrollWheelUp>"] = "\25", ["<ScrollWheelDown>"] = "\5" }) do
+                vim.keymap.set({ "n", "v" }, key, function()
+                    local win = vim.fn.getmousepos().winid
+                    if win > 0 and win ~= vim.api.nvim_get_current_win() then
+                        vim.api.nvim_set_current_win(win)
+                    end
+                    vim.cmd("normal! 3" .. ctrl)
+                end, { buffer = bufnr, silent = true })
+            end
+        end
         return {
             enhanced_diff_hl = true,
             view = {
@@ -26,7 +39,10 @@ return {
             },
             hooks = {
                 -- fires on open and whenever a diff pane loads a file (file switch)
-                diff_buf_win_enter = focus_main,
+                diff_buf_win_enter = function(bufnr)
+                    wheel_focus(bufnr)
+                    focus_main()
+                end,
             },
         }
     end,
