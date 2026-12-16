@@ -4,6 +4,21 @@ return {
     config = function()
 	local builtin = require('telescope.builtin')
 
+	-- after opening a grep result, scroll so the match sits 8 lines below the window top
+	local function top_on_select(_, _)
+	  local actions = require('telescope.actions')
+	  actions.select_default:enhance({ post = function()
+	    vim.fn.winrestview({ topline = math.max(1, vim.fn.line('.') - 8) })
+	  end })
+	  return true
+	end
+	require('telescope').setup({
+	  pickers = {
+	    live_grep = { attach_mappings = top_on_select },
+	    grep_string = { attach_mappings = top_on_select },
+	  },
+	})
+
 	local function find_project_root(path)
 	  local patterns = { ".git", "package.json", "Makefile", "*.sln", ".nvim.lua" }
 	  local current = path
