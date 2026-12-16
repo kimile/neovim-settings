@@ -146,7 +146,12 @@ return {
 	end
 
 	vim.keymap.set('n', '<leader>ff', function()
-	    builtin.find_files({ cwd = vim.fn.systemlist("git rev-parse --show-toplevel")[1] or vim.fn.getcwd() })
+	    -- hidden files + gitignored .env* (rg skips both by default)
+	    local cmd = [[{ rg --files --hidden -g '!.git/'; rg --files --hidden --no-ignore -g '.env*' -g '!node_modules/' -g '!.git/'; } | awk '!s[$0]++']]
+	    builtin.find_files({
+	        cwd = vim.fn.systemlist("git rev-parse --show-toplevel")[1] or vim.fn.getcwd(),
+	        find_command = { 'sh', '-c', cmd },
+	    })
 	end, { desc = 'Telescope find files' })
 	vim.keymap.set('n', '<leader>fg', function()
 	    builtin.live_grep({ cwd = vim.fn.systemlist("git rev-parse --show-toplevel")[1] or vim.fn.getcwd() })
