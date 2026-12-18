@@ -32,6 +32,15 @@ return {
                 end, { buffer = bufnr, silent = true })
             end
         end
+        -- real files diffview loads (working-tree side) would stay in the bufferline;
+        -- unlist those that weren't already open and wipe them when the view closes
+        local preexisting, opened = {}, {}
+        local function track(bufnr)
+            if vim.bo[bufnr].buftype ~= "" or preexisting[bufnr] then return end
+            if vim.api.nvim_buf_get_name(bufnr):match("^diffview://") then return end
+            opened[bufnr] = true
+            vim.bo[bufnr].buflisted = false
+        end
         return {
             enhanced_diff_hl = true,
             view = {
@@ -39,7 +48,26 @@ return {
             },
             hooks = {
                 -- fires on open and whenever a diff pane loads a file (file switch)
+                view_opened = function()
+                    preexisting, opened = {}, {}
+                    for _, b in ipairs(vim.api.nvim_list_bufs()) do
+                        if vim.bo[b].buflisted then preexisting[b] = true end
+                    end
+                end,
+                view_closed = function()
+                    local mine = opened
+                    opened = {}
+                    vim.schedule(function()
+                        for b in pairs(mine) do
+                            if vim.api.nvim_buf_is_valid(b) and not vim.bo[b].modified
+                                and #vim.fn.win_findbuf(b) == 0 then
+                                pcall(vim.api.nvim_buf_delete, b, {})
+                            end
+                        end
+                    end)
+                end,
                 diff_buf_win_enter = function(bufnr)
+                    track(bufnr)
                     wheel_focus(bufnr)
                     focus_main()
                 end,
