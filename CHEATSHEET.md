@@ -132,6 +132,7 @@ Inside: `<Tab>`/`<S-Tab>` next/prev file, `s` stage, `u` unstage, `X` revert fil
 | `<C-j>` | Move to bottom window |
 | `<C-k>` | Move to top window |
 | `<leader>q` | Close quickfix panel |
+| `<leader>qq` | Quit all windows (refuses if unsaved buffers) |
 | `<leader>e` | Toggle file/folder tree |
 
 ---
