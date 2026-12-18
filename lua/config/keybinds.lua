@@ -55,6 +55,9 @@ end, { desc = 'Exit diff mode & close split' })
 -- Close quickfix / location list
 vim.keymap.set('n', '<leader>q', ':cclose<CR>', { desc = 'Close quickfix' })
 
+-- Quit all windows (refuses if unsaved buffers)
+vim.keymap.set('n', '<leader>qq', '<cmd>qa<CR>', { desc = 'Quit all' })
+
 -- Copy full path of current file to clipboard
 vim.keymap.set('n', '<leader>cp', function()
     local path = vim.fn.expand('%:p')
