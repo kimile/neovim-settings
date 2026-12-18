@@ -6,7 +6,20 @@ return {
         { "<leader>gv", "<cmd>DiffviewOpen<CR>",            desc = "Diffview: all changes" },
         { "<leader>gf", "<cmd>DiffviewFileHistory %<CR>",   desc = "Diffview: file history" },
         { "<leader>gF", "<cmd>DiffviewFileHistory<CR>",     desc = "Diffview: repo history" },
-        { "<leader>gq", "<cmd>DiffviewClose<CR>",           desc = "Diffview: close" },
+        {
+            "<leader>gq",
+            function()
+                -- close the fugitive status float if open, else the diffview
+                for _, win in ipairs(vim.api.nvim_list_wins()) do
+                    if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "fugitive" then
+                        vim.api.nvim_win_close(win, true)
+                        return
+                    end
+                end
+                vim.cmd("DiffviewClose")
+            end,
+            desc = "Close fugitive status / diffview",
+        },
     },
     opts = function()
         -- focus starts in the file panel; scrollbind only syncs once a diff pane is current
